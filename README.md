@@ -6,7 +6,7 @@
 
 The notebooks rebuild Tuesday's SQL Server warehouse exactly (same tables, columns and counts) and load it into each learner's own BigQuery dataset `yourname_dw` in project `ingwane-da4m5`.
 
-GCP setup (project, roles including `roles/bigquery.user` so learners can create their dataset) is in `qaalabs/da4/DA4M5G/notebooks/README.md`.
+GCP setup (project, roles including `roles/bigquery.user` so learners can create their dataset) is in `qaalabs/da4/DA4M5G/docs/day3/gcp-setup.md`.
 
 ## Regenerating the notebooks
 
