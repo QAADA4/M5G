@@ -8,7 +8,7 @@ Each notebook is a list of cells:
 """
 
 GCS_URL = "https://storage.googleapis.com/ingwane-da4/Superstore.csv"
-PROJECT = "ingwane-da4-611"
+PROJECT = "ingwane-da4-1214"
 
 TITLE = "# DA4 - Module 5 - Data Warehouses in the Cloud\n"
 

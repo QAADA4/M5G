@@ -4,7 +4,7 @@
 - `solutions/nbN.txt` - paste-in solutions, one block per task cell
 - `solutions/nbN_solution.ipynb` - the complete notebooks
 
-The notebooks rebuild Tuesday's SQL Server warehouse exactly (same tables, columns and counts) and load it into each learner's own BigQuery dataset `yourname_dw` in project `ingwane-da4-611`.
+The notebooks rebuild Tuesday's SQL Server warehouse exactly (same tables, columns and counts) and load it into each learner's own BigQuery dataset `yourname_dw` in project `ingwane-da4-1214`.
 
 GCP setup (project, roles including `roles/bigquery.user` so learners can create their dataset) is in `qaalabs/da4/DA4M5G/notebooks/README.md`.
 
