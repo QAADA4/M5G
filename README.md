@@ -1,26 +1,18 @@
-# DA4 - Module 5
+# DA4 - Module 5 - Wednesday notebooks
 
-## Notebook 1
-add encoding:
+- `nb1_learner.ipynb`, `nb2_learner.ipynb`, `nb3_learner.ipynb` - learner notebooks (task cells empty)
+- `solutions/nbN.txt` - paste-in solutions, one block per task cell
+- `solutions/nbN_solution.ipynb` - the complete notebooks
 
-`staging = pd.read_csv(GCS_URL, encoding='latin1')`
+The notebooks rebuild Tuesday's SQL Server warehouse exactly (same tables, columns and counts) and load it into each learner's own BigQuery dataset `yourname_dw` in project `ingwane-da4-611`.
 
-## Notebook 3
-Possible pip install:
+GCP setup (project, roles including `roles/bigquery.user` so learners can create their dataset) is in `qaalabs/da4/DA4M5G/notebooks/README.md`.
 
-`!pip install --upgrade google-cloud-bigquery pandas-gbq -q`
+## Regenerating the notebooks
 
-## Google Authentication
+The notebooks are generated from `build/nbsrc.py` (cell list; task cells carry both the learner stub and the solution). If you edit a notebook in Colab instead, the generator goes stale.
 
-When Colab authenticates to GCP it asks for access to:
-
-- Google Drive - because Colab saves notebooks to Drive
-- Email/profile - to identify which Google account is authenticating, so GCP knows who is making the BigQuery requests
-
-Learners should just click Allow. It's not actually reading their emails - it just uses the email address as the identity to check against your IAM settings in the project.
-
-### Full set of roles for each learner is:
-
-- BigQuery Data Editor - create and write tables
-- BigQuery Job User - run queries and jobs
-- BigQuery Read Session User - read data back via Storage API
+```
+python build/make.py .                                   # writes nbN_learner.ipynb, solutions/nbN_solution.ipynb, solutions/nbN.txt
+python build/run.py solutions/nb2_solution.ipynb Superstore.csv   # runs a solution locally, BigQuery stubbed (needs pandas, pyarrow)
+```

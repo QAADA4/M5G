@@ -1,57 +1,49 @@
 #--------------------------------------------------------------------------------------
-# SOLUTION ~ Question 1: How many customers are in dimCustomer?
+# SOLUTION ~ TASK 1 - Question 1: Rows in dimCustomer
 #--------------------------------------------------------------------------------------
-SELECT COUNT(*) AS customer_count 
-FROM `{PROJECT_ID}.{DATASET_ID}.dimCustomer`
-     
+run("""
+SELECT COUNT(*) AS customers
+FROM dimCustomer
+""")
+
 
 #--------------------------------------------------------------------------------------
-# SOLUTION ~ Question 2: Total Sales and Profit by Region
+# SOLUTION ~ TASK 1 - Question 2: Sales and Profit by Region
 #--------------------------------------------------------------------------------------
-SELECT 
-    g.Region,
-    ROUND(SUM(f.Sales), 2)  AS total_sales,
-    ROUND(SUM(f.Profit), 2) AS total_profit
-FROM `{PROJECT_ID}.{DATASET_ID}.factOrderItem` f
-JOIN `{PROJECT_ID}.{DATASET_ID}.dimGeography` g 
-  ON f.Geog_SK = g.Geog_SK
+run("""
+SELECT g.Region,
+       ROUND(SUM(f.Sales), 2)  AS total_sales,
+       ROUND(SUM(f.Profit), 2) AS total_profit
+FROM FACTOrderItem f
+JOIN dimGeog g ON f.Geog_SK = g.Geog_SK
 GROUP BY g.Region
 ORDER BY total_sales DESC
+""")
 
-     
 
 #--------------------------------------------------------------------------------------
-# SOLUTION ~ Question 3: Top 5 customers by total Sales
+# SOLUTION ~ TASK 1 - Question 3: Top 5 customers by Sales
 #--------------------------------------------------------------------------------------
-SELECT 
-    c.CustomerName,
-    ROUND(SUM(f.Sales), 2) AS total_sales
-FROM `{PROJECT_ID}.{DATASET_ID}.factOrderItem` f
-JOIN `{PROJECT_ID}.{DATASET_ID}.dimCustomer` c 
-  ON f.Customer_SK = c.Customer_SK
+run("""
+SELECT c.CustomerName,
+       ROUND(SUM(f.Sales), 2) AS total_sales
+FROM FACTOrderItem f
+JOIN dimCustomer c ON f.Customer_SK = c.Customer_SK
 GROUP BY c.CustomerName
 ORDER BY total_sales DESC
 LIMIT 5
+""")
 
 
 #--------------------------------------------------------------------------------------
-# SOLUTION ~ Question 4: Best Sub-Category by Profit per Region
+# SOLUTION ~ TASK 1 - Question 4 (stretch): Average days to ship, by ship mode
 #--------------------------------------------------------------------------------------
-WITH ranked AS (
-    SELECT 
-        g.Region,
-        p.SubCategory,
-        ROUND(SUM(f.Profit), 2) AS total_profit,
-        RANK() OVER (PARTITION BY g.Region ORDER BY SUM(f.Profit) DESC) AS rnk
-    FROM `{PROJECT_ID}.{DATASET_ID}.factOrderItem` f
-    JOIN `{PROJECT_ID}.{DATASET_ID}.dimProduct`   p ON f.Product_SK = p.Product_SK
-    JOIN `{PROJECT_ID}.{DATASET_ID}.dimGeography` g ON f.Geog_SK    = g.Geog_SK
-    GROUP BY g.Region, p.SubCategory
-)
-SELECT Region, SubCategory, total_profit
-FROM ranked
-WHERE rnk = 1
-ORDER BY total_profit DESC
-
-
-#--------------------------------------------------------------------------------------
+run("""
+SELECT s.ShipMode,
+       ROUND(AVG(DATE_DIFF(f.ShipDate, d.DateValue, DAY)), 1) AS avg_days_to_ship
+FROM FACTOrderItem f
+JOIN dimShipMode s ON f.ShipMode_SK  = s.ShipMode_SK
+JOIN dimDate     d ON f.OrderDate_SK = d.Date_SK
+GROUP BY s.ShipMode
+ORDER BY avg_days_to_ship DESC
+""")

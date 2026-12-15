@@ -1,81 +1,90 @@
 #--------------------------------------------------------------------------------------
-# SOLUTION: dimGeography
+# SOLUTION ~ TASK 1a - dimCustomer
 #--------------------------------------------------------------------------------------
-dimGeography = (
-    staging[['Country', 'City', 'State', 'Postal Code', 'Region']]
-    .drop_duplicates(subset=['City', 'State'])
+dimCustomer = (
+    staging[['Customer_ID', 'Customer_Name', 'Segment']]
+    .drop_duplicates()
+    .sort_values(['Customer_ID', 'Customer_Name'])
     .reset_index(drop=True)
 )
+dimCustomer.insert(0, 'Customer_SK', range(1, len(dimCustomer) + 1))
+dimCustomer.columns = ['Customer_SK', 'CustomerId', 'CustomerName', 'CustomerSegment']
 
-dimGeography.insert(0, 'Geog_SK', range(1, len(dimGeography) + 1))
+print(f"dimCustomer: {len(dimCustomer):,} rows (Tuesday: 794)")
+dimCustomer.head()
 
-dimGeography.columns = ['Geog_SK', 'Country', 'City', 'State', 'PostalCode', 'Region']
-
-print(f"dimGeography: {len(dimGeography):,} rows")
-dimGeography.head()
-
-#--------------------------------------------------------------------------------------
-# SOLUTION - Question 1
-#--------------------------------------------------------------------------------------
-print(f"Staging rows      : {len(staging):,}")
-print(f"Fact table rows   : {len(factOrderItem):,}")
-print(f"Match             : {len(staging) == len(factOrderItem)}")
-     
 
 #--------------------------------------------------------------------------------------
-# SOLUTION - Question 2
+# SOLUTION ~ TASK 1b - dimGeog
 #--------------------------------------------------------------------------------------
-print(f"Staging Quantity total      : {staging['Quantity'].sum():,}")
-print(f"Fact table Quantity total   : {factOrderItem['Quantity'].sum():,}")
-print(f"Match                       : {staging['Quantity'].sum() == factOrderItem['Quantity'].sum()}")
-     
+dimGeog = (
+    staging[['Country', 'Region', 'State', 'City', 'Postal_Code']]
+    .drop_duplicates()
+    .sort_values(['Country', 'Postal_Code', 'City', 'State'])
+    .reset_index(drop=True)
+)
+dimGeog.insert(0, 'Geog_SK', range(1, len(dimGeog) + 1))
+dimGeog.columns = ['Geog_SK', 'Country', 'Region', 'State', 'City', 'PostalCode']
+
+print(f"dimGeog: {len(dimGeog):,} rows (Tuesday: 632)")
+dimGeog.head()
+
 
 #--------------------------------------------------------------------------------------
-# SOLUTION - Question 3
+# SOLUTION ~ TASK 2 - Join dimProduct on two columns
 #--------------------------------------------------------------------------------------
-print(f"Staging Profit total      : £{staging['Profit'].sum():,.2f}")
-print(f"Fact table Profit total   : £{factOrderItem['Profit'].sum():,.2f}")
-print(f"Match                     : {round(staging['Profit'].sum(),2) == round(factOrderItem['Profit'].sum(),2)}")
-     
+fact = fact.merge(
+    dimProduct[['Product_SK', 'ProductId', 'ProductName']],
+    left_on=['Product_ID', 'Product_Name'],
+    right_on=['ProductId', 'ProductName']
+)
+
+# TASK 2 - Join dimGeog on two columns
+fact = fact.merge(
+    dimGeog[['Geog_SK', 'PostalCode', 'City']],
+    left_on=['Postal_Code', 'City'],
+    right_on=['PostalCode', 'City']
+)
+
+print(f"After all joins: {len(fact):,} rows (should be 9,994)")
+
 
 #--------------------------------------------------------------------------------------
-# SOLUTION - Question 4: Sales by year
+# SOLUTION ~ TASK 3 - Question 1: Total Qty
 #--------------------------------------------------------------------------------------
-# Merge fact with dimDate to get the Year, then group and sum
+print(f"Staging Quantity : {staging['Quantity'].sum():,}")
+print(f"Fact Qty         : {FACTOrderItem['Qty'].sum():,}")
+print(f"Match            : {staging['Quantity'].sum() == FACTOrderItem['Qty'].sum()}")
 
+
+#--------------------------------------------------------------------------------------
+# SOLUTION ~ TASK 3 - Question 2: Total Sales
+#--------------------------------------------------------------------------------------
+staging_sales = round(staging['Sales'].sum(), 2)
+fact_sales    = round(FACTOrderItem['Sales'].sum(), 2)
+print(f"Staging Sales : ${staging_sales:,.2f}")
+print(f"Fact Sales    : ${fact_sales:,.2f}")
+print(f"Match         : {staging_sales == fact_sales}")
+# Sales is a floating-point number. Adding the same values up in a different
+# order can give a tiny difference in the last decimal places, so round first.
+
+
+#--------------------------------------------------------------------------------------
+# SOLUTION ~ TASK 3 - Question 3: Missing surrogate keys
+#--------------------------------------------------------------------------------------
+sk_columns = ['Customer_SK', 'Product_SK', 'ShipMode_SK', 'Geog_SK', 'OrderDate_SK']
+print(FACTOrderItem[sk_columns].isnull().sum())
+
+
+#--------------------------------------------------------------------------------------
+# SOLUTION ~ TASK 3 - Question 4: Year with the highest Sales
+#--------------------------------------------------------------------------------------
 sales_by_year = (
-    factOrderItem
+    FACTOrderItem
     .merge(dimDate[['Date_SK', 'Year']], left_on='OrderDate_SK', right_on='Date_SK')
     .groupby('Year')['Sales']
     .sum()
-    .reset_index()
-    .sort_values('Sales', ascending=False)
+    .round(2)
+    .sort_values(ascending=False)
 )
-
-print("Sales by Year:")
-print(sales_by_year.to_string(index=False))
-
-#--------------------------------------------------------------------------------------
-# STRETCH - Build dimShipMode
-#--------------------------------------------------------------------------------------
-dimShipMode = (
-    staging[['Ship Mode']]
-    .drop_duplicates()
-    .reset_index(drop=True)
-)
-
-dimShipMode.insert(0, 'ShipMode_SK', range(1, len(dimShipMode) + 1))
-dimShipMode.columns = ['ShipMode_SK', 'ShipMode']
-
-print(f"dimShipMode: {len(dimShipMode):,} rows")
-dimShipMode.head()
-
-# Merge in dimShipMode for Ship Mode
-fact = fact.merge(
-    dimShipMode[['ShipMode', 'ShipMode_SK']],
-    left_on='Ship Mode',
-    right_on='ShipMode',
-    how='left'
-)
-
-print(f"After ship mode merge: {len(fact):,} rows")
+print(sales_by_year)
