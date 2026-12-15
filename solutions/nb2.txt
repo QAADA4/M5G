@@ -72,12 +72,12 @@ print(f"Match         : {staging_sales == fact_sales}")
 #--------------------------------------------------------------------------------------
 # SOLUTION ~ TASK 3 - Question 3: Missing surrogate keys
 #--------------------------------------------------------------------------------------
-sk_columns = ['Customer_SK', 'Product_SK', 'ShipMode_SK', 'Geog_SK', 'OrderDate_SK']
-print(FACTOrderItem[sk_columns].isnull().sum())
+FACTOrderItem.isnull().sum()
+# Every column shows 0 - no missing surrogate keys (or anything else)
 
 
 #--------------------------------------------------------------------------------------
-# SOLUTION ~ TASK 3 - Question 4: Year with the highest Sales
+# SOLUTION ~ TASK 3 - Question 4 (stretch): Year with the highest Sales
 #--------------------------------------------------------------------------------------
 sales_by_year = (
     FACTOrderItem

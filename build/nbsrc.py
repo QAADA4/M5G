@@ -5,6 +5,7 @@ Each notebook is a list of cells:
     ("code", text)                    code, same in both versions
     ("task", learner_code, solution)  code cell: learner gets the TODO stub,
                                       solution notebook + solutions/nbN.txt get the answer
+    ("try", learner_code, solution)   practice blank: as task, but not in solutions/nbN.txt
 """
 
 GCS_URL = "https://storage.googleapis.com/ingwane-da4/Superstore.csv"
@@ -115,7 +116,93 @@ print(null_counts[null_counts > 0] if null_counts.sum() > 0 else "None")'''),
 
 staging.describe()'''),
 ("md", """---
-## Part 4: Which Columns Make the Dimensions?
+## Part 4: SQL to pandas in Six Moves
+
+You already know SQL. pandas does the same things with different words. Six moves cover everything in Task 1.
+
+Three pieces of Python first:
+
+- `name = value` stores something under a name. `staging` is a name: it holds the whole table
+- Text goes in quotes: `'Segment'`, `'Consumer'`
+- `print(...)` shows a value. The last line of a cell is also shown without `print`
+
+Each move below has an example to run, then a **Your turn** cell. Replace each `___` and run it."""),
+("md", """### Move 1 - Pick a column
+
+`SELECT Segment FROM SuperstoreStaging` is `staging['Segment']`: the table name, then the column name in square brackets and quotes."""),
+("code", """# SELECT Segment FROM SuperstoreStaging
+staging['Segment']"""),
+("try", """# Your turn: show the Ship_Mode column
+staging['___']""",
+"""# Your turn: show the Ship_Mode column
+staging['Ship_Mode']"""),
+("md", """### Move 2 - DISTINCT
+
+Add `.unique()` after the column. For DISTINCT on **several** columns, use a list of columns (double square brackets) and `.drop_duplicates()`."""),
+("code", """# SELECT DISTINCT Segment FROM SuperstoreStaging
+print(staging['Segment'].unique())
+
+# SELECT DISTINCT Segment, Ship_Mode FROM SuperstoreStaging
+staging[['Segment', 'Ship_Mode']].drop_duplicates()"""),
+("try", """# Your turn: the distinct Categories
+print(staging['___'].unique())""",
+"""# Your turn: the distinct Categories
+print(staging['Category'].unique())"""),
+("md", """### Move 3 - COUNT(DISTINCT ...)
+
+`.nunique()` - the **n**umber of **unique** values."""),
+("code", """# SELECT COUNT(DISTINCT Segment) FROM SuperstoreStaging
+staging['Segment'].nunique()"""),
+("try", """# Your turn: how many distinct States?
+staging['___'].___()""",
+"""# Your turn: how many distinct States?
+staging['State'].nunique()"""),
+("md", """### Move 4 - MIN, MAX, SUM
+
+`.min()`, `.max()` and `.sum()` after a column."""),
+("code", """# SELECT SUM(Profit), MAX(Quantity) FROM SuperstoreStaging
+print(staging['Profit'].sum())
+print(staging['Quantity'].max())"""),
+("try", """# Your turn: the smallest Discount, and the total Quantity
+print(staging['___'].___())
+print(staging['___'].___())""",
+"""# Your turn: the smallest Discount, and the total Quantity
+print(staging['Discount'].min())
+print(staging['Quantity'].sum())"""),
+("md", """### Move 5 - WHERE
+
+Put the condition inside square brackets: `staging[ condition ]`. Note the **double** equals `==` for "is equal to". Store the result under a new name to use it again."""),
+("code", """# SELECT * FROM SuperstoreStaging WHERE Segment = 'Consumer'
+consumer = staging[staging['Segment'] == 'Consumer']
+consumer.head()"""),
+("try", """# Your turn: the rows where Region is 'West'
+west = staging[staging['___'] == '___']
+west.head()""",
+"""# Your turn: the rows where Region is 'West'
+west = staging[staging['Region'] == 'West']
+west.head()"""),
+("md", """### Move 6 - COUNT(*)
+
+`len(...)` counts the rows."""),
+("code", """# SELECT COUNT(*) FROM SuperstoreStaging WHERE Segment = 'Consumer'
+len(consumer)"""),
+("try", """# Your turn: how many rows are in the West?
+len(___)""",
+"""# Your turn: how many rows are in the West?
+len(west)"""),
+("md", """### The six moves
+
+| SQL | pandas |
+|---|---|
+| `SELECT col` | `staging['col']` |
+| `SELECT DISTINCT col` | `staging['col'].unique()` |
+| `SELECT DISTINCT a, b` | `staging[['a', 'b']].drop_duplicates()` |
+| `COUNT(DISTINCT col)` | `staging['col'].nunique()` |
+| `MIN`, `MAX`, `SUM` | `staging['col'].min()`, `.max()`, `.sum()` |
+| `WHERE col = 'x'` | `staging[staging['col'] == 'x']` |
+| `COUNT(*)` | `len(...)` |"""),
+("md", """---
+## Part 5: Which Columns Make the Dimensions?
 
 On Tuesday you used `SELECT DISTINCT` to see what each dimension would hold.
 
@@ -164,27 +251,33 @@ Use the `staging` DataFrame to answer these:
 4. What is the **total Sales** across all rows?
 5. Tuesday's `dimGeog` has **632** rows, but there are fewer distinct Postal Codes. How many distinct Postal Codes are there, and how many distinct *(Postal_Code, City)* pairs?
 
-**Hints:** `.unique()`, `.min()` and `.max()`, filter with `staging[staging['Category'] == 'Technology']`, `.sum()`, and the Product ID cell above for question 5."""),
-("task", "# Question 1 - The four Regions\n\n",
+Each cell has the shape of the answer. Replace each `___`, using the six moves in Part 4."""),
+("task", """# Question 1 - The four Regions
+print(staging['___'].___())""",
 '''# Question 1 - The four Regions
 print(staging['Region'].unique())'''),
-("task", "# Question 2 - Date range of orders\n\n",
+("task", """# Question 2 - Date range of orders
+print(staging['___'].___())
+print(staging['___'].___())""",
 '''# Question 2 - Date range of orders
-print(f"Earliest order: {staging['Order_Date'].min().date()}")
-print(f"Latest order  : {staging['Order_Date'].max().date()}")'''),
-("task", "# Question 3 - Rows in the Technology category\n\n",
+print(staging['Order_Date'].min())
+print(staging['Order_Date'].max())'''),
+("task", """# Question 3 - Rows in the Technology category
+tech = staging[staging['___'] == '___']
+len(___)""",
 '''# Question 3 - Rows in the Technology category
-tech_rows = staging[staging['Category'] == 'Technology']
-print(f"Technology rows: {len(tech_rows):,}")'''),
-("task", "# Question 4 - Total Sales\n\n",
+tech = staging[staging['Category'] == 'Technology']
+len(tech)'''),
+("task", """# Question 4 - Total Sales
+staging['___'].___()""",
 '''# Question 4 - Total Sales
-print(f"Total Sales: ${staging['Sales'].sum():,.2f}")'''),
-("task", "# Question 5 - Distinct Postal Codes vs (Postal Code, City) pairs\n\n",
+staging['Sales'].sum()'''),
+("task", """# Question 5 - Distinct Postal Codes vs (Postal Code, City) pairs
+print(staging['___'].___())
+print(len(staging[['___', '___']].drop_duplicates()))""",
 '''# Question 5 - Distinct Postal Codes vs (Postal Code, City) pairs
-codes = staging['Postal_Code'].nunique()
-pairs = len(staging[['Postal_Code', 'City']].drop_duplicates())
-print(f"Distinct Postal Codes        : {codes:,}")
-print(f"Distinct (Postal Code, City) : {pairs:,}")
+print(staging['Postal_Code'].nunique())
+print(len(staging[['Postal_Code', 'City']].drop_duplicates()))
 # One postal code covers two cities - so, like Product_ID,
 # Postal_Code alone cannot identify a row in dimGeog.'''),
 ("md", """### ✅ TASK 1 SOLUTION
@@ -301,7 +394,7 @@ print("The first version silently throws away 32 product names.")'''),
 ("md", """---
 ## 📝 TASK 1 - dimCustomer and dimGeog
 
-Use the same three steps to build the next two dimensions.
+Use the same three steps as dimShipMode to build the next two dimensions. The dimCustomer cell has the shape filled in - replace each `___`. For dimGeog, copy your finished dimCustomer cell and change the names and columns.
 
 **dimCustomer** - Tuesday's SQL:
 
@@ -330,13 +423,22 @@ ORDER BY Country, Postal_Code, City, State
 - Expect **632** rows"""),
 ("task", '''# TASK 1a - dimCustomer
 
-# 1. Select the distinct customer columns and sort them
+# 1. SELECT DISTINCT Customer_ID, Customer_Name, Segment ... ORDER BY Customer_ID, Customer_Name
+dimCustomer = (
+    staging[['___', '___', '___']]
+    .drop_duplicates()
+    .sort_values(['___', '___'])
+    .reset_index(drop=True)
+)
 
-# 2. Add the surrogate key Customer_SK
+# 2. The surrogate key Customer_SK
+dimCustomer.insert(0, '___', range(1, len(dimCustomer) + 1))
 
-# 3. Rename the columns
+# 3. Tuesday's column names
+dimCustomer.columns = ['Customer_SK', 'CustomerId', 'CustomerName', 'CustomerSegment']
 
-# print(f"dimCustomer: {len(dimCustomer):,} rows (Tuesday: 794)")
+print(f"dimCustomer: {len(dimCustomer):,} rows (Tuesday: 794)")
+dimCustomer.head()
 ''',
 '''# TASK 1a - dimCustomer
 dimCustomer = (
@@ -351,14 +453,11 @@ dimCustomer.columns = ['Customer_SK', 'CustomerId', 'CustomerName', 'CustomerSeg
 print(f"dimCustomer: {len(dimCustomer):,} rows (Tuesday: 794)")
 dimCustomer.head()'''),
 ("task", '''# TASK 1b - dimGeog
+# Copy your dimCustomer cell here, then change:
+#   dimCustomer -> dimGeog
+#   the five columns and the sort order from Tuesday's SQL above
+#   Customer_SK -> Geog_SK, and Tuesday's six column names
 
-# 1. Select the distinct geography columns and sort them
-
-# 2. Add the surrogate key Geog_SK
-
-# 3. Rename the columns
-
-# print(f"dimGeog: {len(dimGeog):,} rows (Tuesday: 632)")
 ''',
 '''# TASK 1b - dimGeog
 dimGeog = (
@@ -467,16 +566,20 @@ Only bring in the columns you need from each dimension, as the cell above does.
 
 After both joins `fact` must still have **9,994** rows. If it has more, check your join columns."""),
 ("task", '''# TASK 2 - Join dimProduct on two columns
-
-# fact = fact.merge(...)
-
+fact = fact.merge(
+    dimProduct[['Product_SK', 'ProductId', 'ProductName']],
+    left_on=['___', '___'],
+    right_on=['___', '___']
+)
 
 # TASK 2 - Join dimGeog on two columns
+fact = fact.merge(
+    dimGeog[['___', '___', '___']],
+    left_on=['___', '___'],
+    right_on=['___', '___']
+)
 
-# fact = fact.merge(...)
-
-
-# print(f"After all joins: {len(fact):,} rows (should be 9,994)")
+print(f"After all joins: {len(fact):,} rows (should be 9,994)")
 ''',
 '''# TASK 2 - Join dimProduct on two columns
 fact = fact.merge(
@@ -545,13 +648,17 @@ Matching row counts is a good start, but a warehouse can have the right number o
 1. Is the total **Qty** in `FACTOrderItem` the same as the total `Quantity` in `staging`?
 2. Is the total **Sales** the same? (Round both to 2 decimal places before comparing - why do you think that is needed?)
 3. Does every row in `FACTOrderItem` have a value in each `_SK` column? (Hint: `.isnull().sum()`)
-4. Which **Year** had the highest total Sales? (Hint: merge `FACTOrderItem` with `dimDate` on `OrderDate_SK` = `Date_SK`, then `groupby`)"""),
-("task", "# TASK 3 - Question 1: Total Qty\n\n",
+4. **Stretch:** which **Year** had the highest total Sales? (Hint: merge `FACTOrderItem` with `dimDate` on `OrderDate_SK` = `Date_SK`, then `groupby`)"""),
+("task", """# TASK 3 - Question 1: Total Qty
+print(staging['Quantity'].sum())
+print(FACTOrderItem['___'].___())""",
 '''# TASK 3 - Question 1: Total Qty
 print(f"Staging Quantity : {staging['Quantity'].sum():,}")
 print(f"Fact Qty         : {FACTOrderItem['Qty'].sum():,}")
 print(f"Match            : {staging['Quantity'].sum() == FACTOrderItem['Qty'].sum()}")'''),
-("task", "# TASK 3 - Question 2: Total Sales\n\n",
+("task", """# TASK 3 - Question 2: Total Sales - round(value, 2) rounds to 2 decimal places
+print(round(staging['Sales'].sum(), 2))
+print(round(FACTOrderItem['___'].___(), 2))""",
 '''# TASK 3 - Question 2: Total Sales
 staging_sales = round(staging['Sales'].sum(), 2)
 fact_sales    = round(FACTOrderItem['Sales'].sum(), 2)
@@ -560,12 +667,13 @@ print(f"Fact Sales    : ${fact_sales:,.2f}")
 print(f"Match         : {staging_sales == fact_sales}")
 # Sales is a floating-point number. Adding the same values up in a different
 # order can give a tiny difference in the last decimal places, so round first.'''),
-("task", "# TASK 3 - Question 3: Missing surrogate keys\n\n",
+("task", """# TASK 3 - Question 3: Missing surrogate keys
+FACTOrderItem.___().sum()""",
 '''# TASK 3 - Question 3: Missing surrogate keys
-sk_columns = ['Customer_SK', 'Product_SK', 'ShipMode_SK', 'Geog_SK', 'OrderDate_SK']
-print(FACTOrderItem[sk_columns].isnull().sum())'''),
-("task", "# TASK 3 - Question 4: Year with the highest Sales\n\n",
-'''# TASK 3 - Question 4: Year with the highest Sales
+FACTOrderItem.isnull().sum()
+# Every column shows 0 - no missing surrogate keys (or anything else)'''),
+("task", "# TASK 3 - Question 4 (stretch): Year with the highest Sales\n\n",
+'''# TASK 3 - Question 4 (stretch): Year with the highest Sales
 sales_by_year = (
     FACTOrderItem
     .merge(dimDate[['Date_SK', 'Year']], left_on='OrderDate_SK', right_on='Date_SK')
@@ -868,9 +976,12 @@ The same warehouse, built twice with two sets of tools. Extract, transform, load
 
 ---
 
-## 👀 Tomorrow
+## 👀 Next
 
-- How BigQuery stores and charges for data, and how to keep queries cheap
+After the break, Lab 1: how BigQuery charges for queries, and how to keep them cheap.
+
+Tomorrow:
+
 - Partitioning and clustering large tables
 - A **reporting layer**: views on top of *your* warehouse, ready for a reporting tool
 - Machine learning inside BigQuery with SQL"""),

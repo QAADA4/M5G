@@ -7,29 +7,27 @@ print(staging['Region'].unique())
 #--------------------------------------------------------------------------------------
 # SOLUTION ~ Question 2 - Date range of orders
 #--------------------------------------------------------------------------------------
-print(f"Earliest order: {staging['Order_Date'].min().date()}")
-print(f"Latest order  : {staging['Order_Date'].max().date()}")
+print(staging['Order_Date'].min())
+print(staging['Order_Date'].max())
 
 
 #--------------------------------------------------------------------------------------
 # SOLUTION ~ Question 3 - Rows in the Technology category
 #--------------------------------------------------------------------------------------
-tech_rows = staging[staging['Category'] == 'Technology']
-print(f"Technology rows: {len(tech_rows):,}")
+tech = staging[staging['Category'] == 'Technology']
+len(tech)
 
 
 #--------------------------------------------------------------------------------------
 # SOLUTION ~ Question 4 - Total Sales
 #--------------------------------------------------------------------------------------
-print(f"Total Sales: ${staging['Sales'].sum():,.2f}")
+staging['Sales'].sum()
 
 
 #--------------------------------------------------------------------------------------
 # SOLUTION ~ Question 5 - Distinct Postal Codes vs (Postal Code, City) pairs
 #--------------------------------------------------------------------------------------
-codes = staging['Postal_Code'].nunique()
-pairs = len(staging[['Postal_Code', 'City']].drop_duplicates())
-print(f"Distinct Postal Codes        : {codes:,}")
-print(f"Distinct (Postal Code, City) : {pairs:,}")
+print(staging['Postal_Code'].nunique())
+print(len(staging[['Postal_Code', 'City']].drop_duplicates()))
 # One postal code covers two cities - so, like Product_ID,
 # Postal_Code alone cannot identify a row in dimGeog.

@@ -33,6 +33,9 @@ for name, src in NOTEBOOKS.items():
             solution.append(cell("code", item[2]))
             first, _, rest = item[2].partition("\n")
             txt.append(RULE + "# SOLUTION ~ " + first.lstrip("# ") + "\n" + RULE + rest.strip("\n") + "\n")
+        elif kind == "try":
+            learner.append(cell("code", item[1]))      # practice blank: answer in the solution notebook only
+            solution.append(cell("code", item[2]))
         elif kind == "md" and item[1].startswith("### ✅"):
             learner.append(cell("markdown", item[1]))   # trainer pastes the solution in below this heading
         else:
