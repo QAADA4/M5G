@@ -950,10 +950,10 @@ ORDER BY avg_days_to_ship DESC
 ("md", """---
 ## Step 5: Your Warehouse in the BigQuery Console
 
-Open a new browser tab and go to **https://console.cloud.google.com/bigquery**
+Open a new browser tab and go to **https://console.cloud.google.com/bigquery?project=""" + PROJECT + """**
 
 1. In the **Explorer** panel, expand project `""" + PROJECT + """`
-2. Find your dataset `yourname_dw` and expand it - all seven tables are there
+2. Find your dataset `yourname_dw` and expand it - all seven tables are there. Not there? Click **Refresh** at the top of the panel
 3. Click `FACTOrderItem` and look at the **Schema**, **Details** and **Preview** tabs
 4. Run a query in the console - here you need the full name, `` `""" + PROJECT + """.yourname_dw.FACTOrderItem` ``:
 
