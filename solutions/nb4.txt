@@ -1,0 +1,29 @@
+#--------------------------------------------------------------------------------------
+# SOLUTION ~ Test 3 - No repeated order lines
+#--------------------------------------------------------------------------------------
+repeated = value("""
+SELECT COUNT(*)
+FROM (
+    SELECT Order_ID, Product_Name
+    FROM SuperstoreStaging
+    GROUP BY Order_ID, Product_Name
+    HAVING COUNT(*) > 1
+) AS repeated_lines
+""")
+
+assert repeated == 0, f"{repeated} orders list the same product twice"
+print("✅ No repeated order lines")
+
+
+#--------------------------------------------------------------------------------------
+# SOLUTION ~ Test 4 - Same Day orders are shipped on the same day
+#--------------------------------------------------------------------------------------
+late = value("""
+SELECT COUNT(*)
+FROM SuperstoreStaging
+WHERE Ship_Mode = 'Same Day'
+  AND Ship_Date <> Order_Date
+""")
+
+assert late == 0, f"{late} 'Same Day' order lines were not shipped on the same day"
+print("✅ Same Day means the same day")

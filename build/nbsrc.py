@@ -1,4 +1,4 @@
-"""Source for the DA4M5G Wednesday notebooks.
+"""Source for the DA4M5G notebooks (nb1-nb3 Wednesday, nb4 Friday).
 
 Each notebook is a list of cells:
     ("md", text)                      markdown, same in both versions
@@ -987,4 +987,183 @@ Tomorrow:
 - Machine learning inside BigQuery with SQL"""),
 ]
 
-NOTEBOOKS = {"nb1": NB1, "nb2": NB2, "nb3": NB3}
+# ------------------------------------------------------------------------------------------
+# Notebook 4 - Friday: testing the warehouse with assert
+# ------------------------------------------------------------------------------------------
+NB4 = [
+("md", TITLE + """## Notebook 4 - Testing Your Warehouse
+
+All week you have checked your warehouse by looking at counts. Today you write those checks down as **tests**, so they can run themselves.
+
+By the end of this notebook you will be able to:
+
+- Write a test with `assert` that passes or fails on its own
+- Compare your warehouse with the source data
+- Find problems that a matching row count hides
+- Decide what to do when a test fails
+
+> **First:** click **File -> Save a copy in Drive** and work in the copy."""),
+("md", """---
+## Step 1: Connect to Your Warehouse
+
+Change `YOUR_NAME` to the name you used on Wednesday, then run the cell. If Colab asks you to sign in, use the account you use for BigQuery."""),
+("code", f'''from google.colab import auth
+from google.cloud import bigquery
+
+YOUR_NAME = "yourname"        # <- change this, the same as on Wednesday
+
+auth.authenticate_user()
+
+PROJECT_ID = "{PROJECT}"
+DATASET_ID = f"{{YOUR_NAME}}_dw"
+client = bigquery.Client(project=PROJECT_ID)
+
+def run(sql):
+    """Run SQL in BigQuery against your dataset and return the result as a table."""
+    job_config = bigquery.QueryJobConfig(default_dataset=f"{{PROJECT_ID}}.{{DATASET_ID}}")
+    return client.query(sql, job_config=job_config).to_dataframe()
+
+def value(sql):
+    """Run SQL that returns one number, and return just that number."""
+    return run(sql).iloc[0, 0]
+
+print(f"✅ Connected. FACTOrderItem has {{value('SELECT COUNT(*) FROM FACTOrderItem'):,}} rows")'''),
+("md", """---
+## Step 2: Two Tests That Are Ready to Run
+
+`assert` checks that something is true:
+
+```python
+assert something_true, "message to show if it is not"
+```
+
+- If it is true, nothing happens and Python carries on
+- If it is false, Python stops with an `AssertionError` and shows your message
+
+**Test 1:** does the fact table have the same number of rows as the source?"""),
+("code", '''# Test 1 - Row counts match
+staging_rows = value("SELECT COUNT(*) FROM SuperstoreStaging")
+fact_rows    = value("SELECT COUNT(*) FROM FACTOrderItem")
+
+assert staging_rows == fact_rows, f"Rows don't match: staging {staging_rows}, fact {fact_rows}"
+print(f"✅ Row counts match: {fact_rows:,}")'''),
+("md", """**Test 2:** does the sales total match the source?
+
+`Sales` is a floating-point number. Adding the same values up in a different order can change the last few decimal places, so round both totals before you compare them."""),
+("code", '''# Test 2 - Sales totals match
+staging_sales = value("SELECT ROUND(SUM(Sales), 2) FROM SuperstoreStaging")
+fact_sales    = value("SELECT ROUND(SUM(Sales), 2) FROM FACTOrderItem")
+
+assert staging_sales == fact_sales, f"Sales don't match: staging {staging_sales}, fact {fact_sales}"
+print(f"✅ Sales match: {fact_sales:,.2f}")'''),
+("md", """---
+## 📝 Step 3: Two Tests to Finish
+
+Both tests so far passed. Does that mean the data is right?
+
+Both of these tests **count the bad rows**. There should be none, so the test is `== 0`. Replace each `___`, then run the cell.
+
+**Test 3:** an order should list each product once. Is any product listed twice on the same order?"""),
+("task", '''# Test 3 - No repeated order lines
+repeated = value("""
+SELECT COUNT(*)
+FROM (
+    SELECT Order_ID, Product_Name
+    FROM SuperstoreStaging
+    GROUP BY ___, ___
+    HAVING COUNT(*) > 1
+) AS repeated_lines
+""")
+
+assert repeated == 0, f"{repeated} orders list the same product twice"
+print("✅ No repeated order lines")''',
+'''# Test 3 - No repeated order lines
+repeated = value("""
+SELECT COUNT(*)
+FROM (
+    SELECT Order_ID, Product_Name
+    FROM SuperstoreStaging
+    GROUP BY Order_ID, Product_Name
+    HAVING COUNT(*) > 1
+) AS repeated_lines
+""")
+
+assert repeated == 0, f"{repeated} orders list the same product twice"
+print("✅ No repeated order lines")'''),
+("md", """**It should fail.** The test is right, and it has found something in the data. Look at two of those orders:"""),
+("code", '''# Look at the rows behind the failed test
+run("""
+SELECT Row_ID, Order_ID, Product_Name, Quantity, Sales, Profit
+FROM SuperstoreStaging
+WHERE Order_ID IN ('US-2014-150119', 'CA-2016-137043')
+ORDER BY Order_ID, Product_Name, Row_ID
+""")'''),
+("md", """Which order has a **real** duplicate, and which could be two genuine lines? How can you tell?
+
+**Test 4:** an order sent "Same Day" should have the same ship date and order date. Which comparison finds the rows that break this rule?"""),
+("task", '''# Test 4 - Same Day orders are shipped on the same day
+late = value("""
+SELECT COUNT(*)
+FROM SuperstoreStaging
+WHERE Ship_Mode = 'Same Day'
+  AND Ship_Date ___ Order_Date
+""")
+
+assert late == 0, f"{late} 'Same Day' order lines were not shipped on the same day"
+print("✅ Same Day means the same day")''',
+'''# Test 4 - Same Day orders are shipped on the same day
+late = value("""
+SELECT COUNT(*)
+FROM SuperstoreStaging
+WHERE Ship_Mode = 'Same Day'
+  AND Ship_Date <> Order_Date
+""")
+
+assert late == 0, f"{late} 'Same Day' order lines were not shipped on the same day"
+print("✅ Same Day means the same day")'''),
+("md", """### ✅ STEP 3 SOLUTION
+"""),
+("md", """---
+## 🛑 Stop Here
+
+Two tests pass and two fail. Your code is right: the **data** has problems.
+
+Post in the chat: **which order is the real duplicate, and who would you tell?**
+
+You carry on with the next step after you have built MegaCube."""),
+("md", """---
+## Step 4: After MegaCube - Is It Safe to Report From?
+
+Come back here when you have built the `MegaCube` view in BigQuery. If Colab has disconnected, run Step 1 again first."""),
+("code", '''# Test 5 - MegaCube gives the same sales total as the source
+staging_sales = value("SELECT ROUND(SUM(Sales), 2) FROM SuperstoreStaging")
+cube_sales    = value("SELECT ROUND(SUM(Total_Sales), 2) FROM MegaCube")
+
+assert staging_sales == cube_sales, f"Sales don't match: staging {staging_sales}, MegaCube {cube_sales}"
+print(f"✅ MegaCube is safe to report from: {cube_sales:,.2f}")'''),
+("md", """---
+## ⭐ Finished Early?
+
+In a real job you would run every test after each load and read one report. Run this cell, then add tests of your own. Each query counts bad rows, so every answer should be 0.
+
+Ideas:
+
+- Customer IDs that don't match the pattern: `WHERE NOT REGEXP_CONTAINS(CustomerId, r'^[A-Z]{2}-[0-9]{5}$')` on `dimCustomer`
+- Orders shipped **before** they were ordered, on `SuperstoreStaging`"""),
+("code", '''tests = {
+    "Repeated order lines": """
+        SELECT COUNT(*) FROM (
+            SELECT Order_ID, Product_Name FROM SuperstoreStaging
+            GROUP BY Order_ID, Product_Name HAVING COUNT(*) > 1
+        ) AS repeated_lines""",
+    "Postal codes without 5 digits": """
+        SELECT COUNT(*) FROM dimGeog WHERE LENGTH(PostalCode) <> 5""",
+    # add your own tests here
+}
+
+for name, sql in tests.items():
+    bad = value(sql)
+    print("✅" if bad == 0 else "❌", name, "-", bad, "found")'''),
+]
+
+NOTEBOOKS = {"nb1": NB1, "nb2": NB2, "nb3": NB3, "nb4": NB4}

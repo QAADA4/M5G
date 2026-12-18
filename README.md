@@ -1,12 +1,13 @@
-# DA4 - Module 5 - Wednesday notebooks
+# DA4 - Module 5 - Notebooks
 
-- `nb1_learner.ipynb`, `nb2_learner.ipynb`, `nb3_learner.ipynb` - learner notebooks (task cells empty)
+- `nb1_learner.ipynb`, `nb2_learner.ipynb`, `nb3_learner.ipynb` - Wednesday's learner notebooks (task cells empty)
+- `nb4_learner.ipynb` - Friday's testing notebook: tests with `assert` against `yourname_dw`
 - `solutions/nbN.txt` - paste-in solutions, one block per task cell
 - `solutions/nbN_solution.ipynb` - the complete notebooks
 
-The notebooks rebuild Tuesday's SQL Server warehouse exactly (same tables, columns and counts) and load it into each learner's own BigQuery dataset `yourname_dw` in project `ingwane-da4m5`.
+Notebooks 1-3 rebuild Tuesday's SQL Server warehouse exactly (same tables, columns and counts) and load it into each learner's own BigQuery dataset `yourname_dw` in project `ingwane-da4m5`.
 
-GCP setup (project, roles including `roles/bigquery.user` so learners can create their dataset) is in `qaalabs/da4/DA4M5G/docs/day3/gcp-setup.md`.
+GCP setup (project, roles including `roles/bigquery.user` so learners can create their dataset) is in `docs/day3/gcp-setup.md` in the trainer repo `qaalabs/DA4M5G`.
 
 ## Regenerating the notebooks
 
